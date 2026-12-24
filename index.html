@@ -24,10 +24,6 @@
         <!-- Center Content -->
         <div class="center-content">
             <h1 class="main-title">RedubbledD.com</h1>
-            <div class="site-notice">
-                <span class="site-notice-line">This site is not finished, come back later.</span>
-                <span class="site-notice-line">Made by Frank Vermeulen.</span>
-            </div>
         </div>
 
         <main class="page-container">
@@ -36,11 +32,34 @@
             <section class="page" data-page="websites" hidden></section>
             <section class="page" data-page="home-assistant" hidden></section>
             <section class="page" data-page="info" hidden></section>
+            <section class="page" data-page="projects-frankybird" hidden></section>
+            <section class="page" data-page="projects-shooter" hidden></section>
+            <section class="page" data-page="websites-dedenkarbeider" hidden></section>
+            <section class="page" data-page="websites-klispoel" hidden></section>
+            <section class="page" data-page="login" data-loaded="true" hidden>
+                <div class="login-wrap">
+                    <h2 class="login-title">Login</h2>
+                    <form id="login-form" class="login-form" autocomplete="off">
+                        <label class="login-field">
+                            <span>Gebruikersnaam</span>
+                            <input type="text" id="login-user" required autocomplete="username" />
+                        </label>
+                        <label class="login-field">
+                            <span>Wachtwoord</span>
+                            <input type="password" id="login-pass" required autocomplete="current-password" />
+                        </label>
+                        <button type="submit" class="login-submit">Inloggen</button>
+                        <div id="login-msg" class="login-msg" aria-live="polite"></div>
+                    </form>
+                </div>
+            </section>
             <section class="page" data-page="editor" hidden>
 
                 <div id="editor-loading" style="padding:20px;color:#fff;text-align:center;">
                     Loading editor...
                 </div>
+
+                <button id="save-content">Save Content</button>
 
                 <select id="page-select">
                     <option value="home">Home</option>
@@ -55,8 +74,6 @@
                 </select>
 
                 <div id="gjs" style="height:500px;"></div>
-
-                <button id="save-content">Save Content</button>
 
             </section>
         </main>
@@ -87,7 +104,20 @@
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/tsparticles-slim@2.12.0/tsparticles.slim.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle"></script>
-    <script src="script.js"></script>
+    
+    <!-- Main Application (ES6 Module) -->
+    <script type="module" src="/js/main.js"></script>
+
+    <!-- Stickman pet — loopt op de side-menu -->
+    <script>
+      window.StickmanConfig = {
+        platform: '.side-menu',
+        color: '#ff2a2a',
+        glow: true,
+        size: 26
+      };
+    </script>
+    <script src="/js/stickman.js?v=17"></script>
 </body>
 </html>
 

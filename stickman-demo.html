@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Stickman demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root { --bg:#f6f5f1; --fg:#111; --accent:#e4572e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; }
+  header { background:#111; color:#fff; padding:24px 32px; position:sticky; top:0; z-index:10; }
+  nav { display:flex; gap:16px; }
+  nav a { color:#fff; text-decoration:none; opacity:.8; }
+  main { max-width:860px; margin:0 auto; padding:40px 24px 200px; }
+  section { background:#fff; padding:28px; margin:28px 0; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.05); }
+  h1 { font-size:2.4rem; margin:0 0 8px; }
+  h2 { border-bottom:2px solid var(--accent); padding-bottom:6px; display:inline-block; }
+  .card { background:#fff; padding:20px; border-radius:10px; margin:12px 0; }
+  .tall { min-height:420px; }
+  footer { background:#111; color:#fff; padding:40px 24px; text-align:center; }
+  .hint { position:fixed; left:12px; bottom:12px; background:#111; color:#fff; padding:8px 12px; border-radius:8px; font-size:12px; z-index:11; opacity:.85; }
+  button { padding:8px 14px; border:0; background:var(--accent); color:#fff; border-radius:6px; cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <nav>
+    <a href="#a">Home</a><a href="#b">Over</a><a href="#c">Projecten</a><a href="#d">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Stickman klimt naar je muis</h1>
+  <p>Beweeg je muis rond. De stickman probeert bij je cursor te komen: hij loopt over de secties, klimt tegen randen op en valt naar beneden als er geen platform is.</p>
+  <p><button onclick="Stickman.cfg.debug = !Stickman.cfg.debug">Debug platformen aan/uit</button></p>
+
+  <section id="a"><h2>Sectie A</h2><p>Scroll omlaag om hem te laten vallen tegen het bovenste menu aan. Scroll hem helemaal uit beeld en wacht; hij klimt weer terug.</p></section>
+  <section id="b" class="tall"><h2>Sectie B (hoog)</h2>
+    <div class="card">Kaart 1 — ook een platform.</div>
+    <div class="card">Kaart 2</div>
+    <div class="card">Kaart 3</div>
+  </section>
+  <section id="c"><h2>Projecten</h2><p>Elke sectie en kaart is een platform.</p></section>
+  <section id="d" class="tall"><h2>Contact</h2><p>Ruimte om te vallen en te klimmen.</p></section>
+  <section><h2>Nog meer content</h2><p>Lorem ipsum dolor sit amet.</p></section>
+  <section class="tall"><h2>Extra</h2><p>Scroll ver genoeg zodat hij buiten beeld raakt.</p></section>
+</main>
+
+<footer>Footer — ook een platform onderaan.</footer>
+
+<div class="hint">Tip: open console en typ <code>Stickman.cfg.debug=true</code></div>
+
+<script>
+  window.StickmanConfig = {
+    platformSelector: 'header, footer, section, .card, h1, h2',
+    debug: false
+  };
+</script>
+<script src="js/stickman.js"></script>
+</body>
+</html>

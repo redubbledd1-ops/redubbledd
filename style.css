@@ -3,6 +3,37 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    -webkit-user-select: none; /* iOS Safari */
+    -ms-user-select: none;     /* oude Edge */
+    user-select: none;
+
+    -webkit-touch-callout: none; /* voorkomt long-press menu */
+}
+
+/* Global Link Styling */
+a {
+    color: #ffffff;
+    display: inline-block;
+    transform-origin: center center;
+    transition: transform 0.3s ease, color 0.3s ease;
+}
+
+a:hover {
+    /* scale i.p.v. font-size zodat de baseline niet verschuift.
+       translateY(-4px) tilt de link een stukje omhoog bij hover. */
+    transform: translateY(-4px) scale(1.1);
+}
+
+/* Global Image with URL Styling */
+a img {
+    border: 2px solid #ff0000;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+    border-radius: 4px;
+}
+
+a img:hover {
+    transform: translateY(-3px);
+    border-color: #ff3333;
 }
 
 html, body {
@@ -48,17 +79,77 @@ body {
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
-    padding: 3.5rem 2rem 7rem;
+    padding: 3.5rem 2rem 0;
 }
 
 body.is-home .container {
     justify-content: flex-start;
 }
 
-
-body.is-home .page-container {
-    display: none;
+/* Op home staat de titel IN de page-content (via JS — tussen de links-rij
+   en de images), dus .center-content is leeg en hoeft geen shift. Op andere
+   pagina's staat de titel gewoon in .center-content, geen shift nodig. */
+body:not(.is-home) {
+    --home-center-shift: 0px;
 }
+
+/* Home: titel zit in de page-content. Voeg ruimte toe boven/onder zodat
+   er duidelijk scheiding is tussen de Apps/Games/Websites-rij en de
+   afbeeldingen daaronder. */
+.main-title.main-title--in-content {
+    display: block;
+    margin: 9rem auto 3.5rem;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .main-title.main-title--in-content {
+        margin: 5rem auto 2.25rem;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   RD-BUTTON — herbruikbare knop-styling voor editor + live-site.
+   Gebruikt voor <a class="rd-btn">Knop</a> die via de editor-block
+   "Button" wordt gemaakt. Dezelfde look&feel als de editor's eigen
+   "Menu Structuur" knop: rode rand, semi-transparant rode achtergrond,
+   afgeronde hoeken. Op hover wordt de achtergrond volledig dezelfde
+   kleur als de rand.
+   ═══════════════════════════════════════════════════════════════════════ */
+.rd-btn {
+    display: inline-block;
+    padding: 0.55em 1.4em;
+    font-size: 25pt;
+    font-weight: 600;
+    line-height: 1.15;
+    color: #ffffff;
+    text-decoration: none;
+    background: rgba(255, 0, 0, 0.3);
+    border: 1px solid rgba(255, 0, 0, 0.5);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 180ms ease, transform 120ms ease;
+    user-select: none;
+}
+
+.rd-btn:hover,
+.rd-btn:focus {
+    background: rgba(255, 0, 0, 0.5); /* gelijk aan de rand-kleur */
+    color: #ffffff;
+    outline: none;
+}
+
+.rd-btn:active {
+    transform: translateY(1px);
+}
+
+/* Kleinere variant (optioneel: class="rd-btn rd-btn--sm") */
+.rd-btn.rd-btn--sm {
+    font-size: 14pt;
+    padding: 0.4em 1em;
+}
+
+
 
 body.is-booting .center-content {
     opacity: 0;
@@ -74,15 +165,20 @@ body.is-home .menu-item {
     font-size: 2rem;
 }
 
-/* Center Content */
+/* Center Content
+   Gebruikt padding-top (i.p.v. transform) om de home-titel naar het midden
+   te schuiven. Padding duwt de page-container (met de afbeeldingen) NATUUR-
+   LIJK mee naar beneden, zodat er geen overlap meer ontstaat tussen de titel
+   en de content daaronder — wat bij een transform wél gebeurde omdat transform
+   alleen visueel schuift en de document-flow ongemoeid laat. */
 .center-content {
     text-align: center;
     animation: fadeIn 1.5s ease-in-out;
     perspective: 900px;
     transform-style: preserve-3d;
     width: 100%;
-    transform: translate3d(0, var(--home-center-shift, 0px), 0);
-    transition: transform 1100ms cubic-bezier(0.2, 0.9, 0.2, 1);
+    padding-top: var(--home-center-shift, 0px);
+    transition: padding-top 1100ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
 .main-title {
@@ -191,7 +287,7 @@ body.is-info .site-notice {
     z-index: 10;
     left: 0;
     right: 0;
-    bottom: calc(3.25rem + var(--menu-shift-y, 0px));
+    bottom: calc(3.25rem + 40px + var(--menu-shift-y, 0px));
     transform: translateY(var(--menu-hide-y, 0px));
     width: 100%;
     padding: 0.4rem 0.4rem;
@@ -282,12 +378,11 @@ body.is-info .site-notice {
 /* Page Container */
 .page-container {
     width: 100%;
-    flex: 1;
     display: flex;
     justify-content: center;
     align-items: flex-start;
     padding-top: 2.5rem;
-    padding-bottom: 9rem;
+    padding-bottom: calc(3.25rem + 48px);
     position: relative;
     --page-slide-duration: 2000ms;
     --page-slide-top: 2.5rem;
@@ -347,6 +442,46 @@ body.is-info .site-notice {
     text-align: center;
 }
 
+/* Editor-pagina: volledige viewport-breedte gebruiken zodat er maximale
+   ruimte is voor canvas + rechterpaneel (blocks / selectors / traits).
+   Overschrijft de 1100px-cap van .page én de horizontale padding van
+   .container / .page-container die anders de editor visueel smaller maakt.
+   De body.is-editor class wordt gezet door main.js bij page-change. */
+body.is-editor .page[data-page="editor"] {
+    width: 100%;
+    max-width: none;
+    text-align: left;
+}
+
+body.is-editor .page-container {
+    width: 100%;
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0.75rem;
+}
+
+body.is-editor .container {
+    padding-left: 0;
+    padding-right: 0;
+    max-width: none;
+}
+
+/* Editor-pagina: hoofd-titel en site-notice boven de editor minimaliseren
+   zodat de canvas meer verticale ruimte heeft. */
+body.is-editor .center-content {
+    margin-bottom: 0.25rem;
+}
+
+body.is-editor .main-title {
+    font-size: clamp(1rem, 2.2vw, 1.6rem);
+    margin-bottom: 0.25rem;
+}
+
+body.is-editor .site-notice {
+    display: none !important;
+}
+
 @media (max-width: 980px) {
     .main-title {
         font-size: clamp(2.4rem, 7vw, 4.6rem);
@@ -370,10 +505,6 @@ body.is-info .site-notice {
 }
 
 @media (max-width: 768px) {
-    body.is-home .center-content {
-        transform: none;
-    }
-
     .container {
         padding: 2.4rem 1.2rem calc(10.5rem + env(safe-area-inset-bottom));
         align-items: center;
@@ -433,25 +564,23 @@ body.is-info .site-notice {
         --menu-shift-y: 0px;
     }
 
+    /* Home-menu blijft OOK op mobiel horizontaal — niet stacken in kolom.
+       Uniforme look met desktop. Items mogen wrapen als er te veel zijn. */
     body.is-home .menu-list {
-        flex-direction: column;
+        flex-direction: row;
         align-items: center;
-        flex-wrap: nowrap;
-        gap: 0.75rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.9rem 1.2rem;
     }
 
     body.is-home .menu-list li {
-        width: 100%;
-        text-align: center;
+        width: auto;
     }
 
     body.is-home .menu-item {
-        display: block;
-        text-align: center;
-    }
-
-    body.is-home .menu-item {
-        font-size: clamp(0.9rem, 4.2vw, 1.12rem);
+        display: inline-block;
+        font-size: clamp(0.85rem, 3.6vw, 1.05rem);
     }
 }
 
@@ -703,16 +832,17 @@ body.is-info .site-notice {
         font-size: clamp(0.8rem, 2vw, 1.2rem);
     }
 
+    /* Home gebruikt flex-start zodat de Apps/Games/Websites-links bovenaan
+       staan. De titel (via JS in de content) en de afbeeldingen volgen
+       natuurlijk eronder — geen vertical centering op home, anders zakken
+       de links naar het midden weg. */
     body.is-home .container {
-        justify-content: center;
+        justify-content: flex-start;
         min-height: 100vh;
     }
 
     body.is-home .center-content {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
+        min-height: 0;
     }
 }
 
@@ -1110,10 +1240,107 @@ body.is-info .site-notice {
 #gjs {
   position: relative;
   z-index: 10;
-  height: 70vh !important;
-  max-height: 70vh;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  margin-top: 20px;
+  height: 82vh !important;
+  width: 100% !important;
+  max-height: 85vh;
+  border: 1px solid rgba(255, 0, 0, 0.4);
+  margin-top: 12px;
+}
+
+/* GrapesJS canvas: NIET padding toevoegen op .gjs-frame — dit veroorzaakt
+   dat GrapesJS z'n selectie-overlay uit sync raakt (selectie verschijnt te
+   hoog). Gebruik eventueel margin/padding op de body ín het iframe i.p.v. */
+
+/* ── GrapesJS Red Theme ───────────────────────────────────── */
+
+/* Top toolbar: options + commands panels */
+.gjs-pn-options,
+.gjs-pn-commands {
+  background: rgba(40, 0, 0, 0.88) !important;
+  border-bottom: 1px solid rgba(255, 0, 0, 0.45) !important;
+}
+
+/* Right sidebar panel strip (views tabs) */
+.gjs-pn-views {
+  background: rgba(40, 0, 0, 0.88) !important;
+  border-left: 1px solid rgba(255, 0, 0, 0.45) !important;
+  border-bottom: 1px solid rgba(255, 0, 0, 0.35) !important;
+}
+
+/* Right sidebar content area */
+.gjs-pn-views-container {
+  background: rgba(20, 0, 0, 0.92) !important;
+  border-left: 1px solid rgba(255, 0, 0, 0.45) !important;
+}
+
+/* All panel buttons — normal state */
+.gjs-pn-btn {
+  flex: 0 0 auto;
+  color: rgba(255, 255, 255, 0.75) !important;
+  border-radius: 4px !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+/* Panel button hover */
+.gjs-pn-btn:hover {
+  background: rgba(255, 0, 0, 0.25) !important;
+  color: #fff !important;
+}
+
+/* Panel button active */
+.gjs-pn-active {
+  background: rgba(255, 0, 0, 0.35) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 0, 0, 0.55) !important;
+  border-radius: 4px !important;
+}
+
+/* Blocks category title bar */
+.gjs-block-category .gjs-title,
+.gjs-block-category > .gjs-title {
+  background: rgba(255, 0, 0, 0.22) !important;
+  border-bottom: 1px solid rgba(255, 0, 0, 0.35) !important;
+  color: #fff !important;
+}
+
+/* Style manager sector title bar */
+.gjs-sm-sector .gjs-sm-title,
+.gjs-sm-sector > .gjs-sm-title {
+  background: rgba(255, 0, 0, 0.22) !important;
+  border-bottom: 1px solid rgba(255, 0, 0, 0.35) !important;
+  color: #fff !important;
+}
+
+/* Trait manager title bar */
+.gjs-trt-header {
+  background: rgba(255, 0, 0, 0.22) !important;
+  border-bottom: 1px solid rgba(255, 0, 0, 0.35) !important;
+}
+
+/* Layer rows */
+.gjs-layer {
+  border-bottom: 1px solid rgba(255, 0, 0, 0.18) !important;
+}
+
+.gjs-layer.gjs-selected,
+.gjs-layer:hover {
+  background: rgba(255, 0, 0, 0.18) !important;
+}
+
+/* GrapesJS primary background (panels, dropdowns) */
+.gjs-one-bg {
+  background-color: rgba(20, 0, 0, 0.95) !important;
+}
+
+/* GrapesJS secondary background */
+.gjs-two-bg {
+  background-color: rgba(35, 0, 0, 0.9) !important;
+}
+
+/* Selected component highlight colour */
+.gjs-four-color,
+.gjs-four-color-h:hover {
+  color: rgba(255, 80, 80, 1) !important;
 }
 
 .side-menu {
@@ -1121,20 +1348,83 @@ body.is-info .site-notice {
 }
 
 #save-content {
-  position: fixed;
-  bottom: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9999;
-  padding: 10px 20px;
+  display: block;
+  width: 100%;
+  padding: 10px;
+  background: rgba(255, 0, 0, 0.3);
+  border: 1px solid rgba(255, 0, 0, 0.5);
+  color: white;
+  border-radius: 6px;
+  font-weight: 600;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  margin: 10px 0 0;
+  box-sizing: border-box;
+  transition: background 0.2s ease;
+}
+
+#save-content:hover {
+  background: rgba(255, 0, 0, 0.45);
+}
+
+/* Top toolbar layout — panels naast elkaar zonder overlap
+   .gjs-pn-commands  = links (undo/redo/preview)
+   .gjs-pn-devices-c = midden-links (device switcher)
+   .gjs-pn-options   = rechts van devices (FILES etc.)
+   .gjs-pn-views     = uiterst rechts (4 icoontjes) */
+.gjs-pn-commands {
+  left: 0 !important;
+  width: 160px !important;
+  box-sizing: border-box;
+  padding: 0 6px;
+}
+
+.gjs-pn-devices-c {
+  left: 160px !important;
+  right: auto !important;
+  width: 220px !important;
+  height: 40px !important;
+  min-height: 0 !important;
+  max-height: 40px !important;
+  box-sizing: border-box;
+  padding: 4px 10px !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+/* Compacter device-switcher binnen de panel */
+.gjs-pn-devices-c .gjs-pn-buttons,
+.gjs-pn-devices-c .gjs-select,
+.gjs-pn-devices-c select {
+  height: 28px !important;
+  line-height: 28px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Top-toolbar panels vaste hoogte zodat .gjs-pn-views er netjes onder past */
+.gjs-pn-commands,
+.gjs-pn-options {
+  height: 40px !important;
+  max-height: 40px !important;
+  box-sizing: border-box;
 }
 
 .gjs-pn-options {
-  left: 0 !important;
+  left: 380px !important;
   right: 300px !important;
   width: auto !important;
   box-sizing: border-box;
   padding: 0 10px;
+}
+
+/* Subtiele verticale separators zodat de panels visueel gescheiden zijn */
+.gjs-pn-devices-c,
+.gjs-pn-options {
+  border-left: 1px solid rgba(255, 0, 0, 0.35) !important;
 }
 
 .gjs-pn-buttons {
@@ -1162,6 +1452,15 @@ body.is-info .site-notice {
   flex-wrap: wrap;
   gap: 10px;
   padding: 10px;
+  /* Extra bodem-padding zodat de laatste blocks (bv. "3 Col") niet achter
+     het onderliggende menu/toolbar vallen en scrollbaar bereikbaar blijven. */
+  padding-bottom: 120px;
+}
+
+/* Ook de blocks-panel container zelf moet scrollen als de lijst langer is */
+.gjs-pn-views-container,
+.gjs-pn-views .gjs-blocks-c {
+  overflow-y: auto;
 }
 
 .gjs-block {
@@ -1169,12 +1468,135 @@ body.is-info .site-notice {
   text-align: center;
 }
 
-/* Views panel: flex so order property works */
+/* Views panel: 2x2 grid of icon buttons.
+   Bewuste vaste hoogte zodat .gjs-pn-views-container er exact onder past. */
+.gjs-pn-views {
+  top: 40px !important;       /* onder top-toolbar (commands/devices/options) */
+  height: 90px !important;
+  padding: 6px 4px !important;
+  box-sizing: border-box;
+}
+
 .gjs-pn-views .gjs-pn-buttons {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  justify-items: stretch;
+  align-items: stretch;
+}
+
+.gjs-pn-views .gjs-pn-btn {
+  width: auto !important;
+  margin: 0 !important;
   display: flex;
-  flex-direction: row;
   align-items: center;
-  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Content-paneel start onder de 4-icons met 20px ruimte ertussen.
+   .gjs-pn-views-container is absolutely positioned, dus `top` is de enige
+   manier om 'm te verschuiven — margin-top werkt niet. */
+.gjs-pn-views-container {
+  top: 150px !important;   /* 40 (top-bar) + 90 (views-buttons) + 20 gap */
+  padding-top: 8px !important;
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   BREDER RECHTERPANEEL — meer ruimte voor Menu Structuur knop,
+   breadcrumb (body > div > ...), selectors en traits. GrapesJS-default
+   is 15% (vaak ~230px). We zetten 'm op een vaste bredere maat zodat
+   labels en knoppen niet afgekapt worden.
+   .gjs-cv-canvas (de editor-canvas) moet met dezelfde waarde naar links
+   worden ingekort zodat ze niet overlappen.
+   ═══════════════════════════════════════════════════════════════════════ */
+.gjs-pn-views,
+.gjs-pn-views-container {
+  width: 360px !important;
+}
+
+.gjs-cv-canvas {
+  width: calc(100% - 360px) !important;
+}
+
+/* Breadcrumb onder de canvas (body > div > ...) ook mee laten schalen
+   zodat die niet onder het rechterpaneel verdwijnt. */
+.gjs-cv-canvas .gjs-toolbar,
+.gjs-cv-canvas #gjs-cv-tools {
+  max-width: 100%;
+}
+
+/* Selector-manager (de "body > div" breadcrumb en classes) meer lucht */
+.gjs-clm-tags,
+.gjs-sm-sectors,
+.gjs-trt-traits,
+.gjs-sm-sector-title,
+.gjs-clm-header {
+  padding: 8px 10px !important;
+  font-size: 0.92rem !important;
+}
+
+.gjs-clm-tag {
+  margin: 3px 5px !important;
+}
+
+/* Menu Structuur + page-selector onderdelen op de editor-pagina:
+   vol breedte gebruiken, maar de inhoud BLIJFT centraal uitgelijnd
+   dankzij text-align + gecentreerde knoppen/selects. */
+#menu-order-ui {
+  width: 100%;
+  max-width: none;
+  margin: 12px 0 !important;
+  padding: 14px 24px !important;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* Knop + page-selector containers krijgen een redelijke max-breedte zodat
+   de knop/select niet over het hele scherm uitrekt maar centraal staat. */
+#menu-order-ui #toggle-menu-editor {
+  display: block;
+  width: auto !important;
+  min-width: 220px;
+  max-width: 360px;
+  padding: 10px 28px !important;
+  margin: 0 auto 10px !important;
+}
+
+#menu-order-ui > div {
+  max-width: 900px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* Save-content knop onder de editor ook centraal en een nette breedte */
+body.is-editor #save-content {
+  display: block;
+  width: auto;
+  min-width: 220px;
+  max-width: 360px;
+  margin: 10px auto !important;
+}
+
+/* De "Selecteer pagina om te bewerken" select zelf ook centraal */
+body.is-editor #page-select {
+  display: block;
+  margin: 0 auto !important;
+}
+
+@media (max-width: 900px) {
+  .gjs-pn-views,
+  .gjs-pn-views-container {
+    width: 280px !important;
+  }
+  .gjs-cv-canvas {
+    width: calc(100% - 280px) !important;
+  }
 }
 
 a img {
@@ -1189,21 +1611,26 @@ a img {
 .gjs-pn-views #open-tm      { order: -3; }
 .gjs-pn-views #open-layers  { order: -2; }
 
-/* Submenu overlay (appears above main nav) */
+/* Submenu (appears below main nav, centered under parent) */
 #submenu {
   position: fixed;
-  z-index: 9;
-  bottom: 80px;
-  left: 50%;
-  transform: translateX(-50%);
+  z-index: 12;
+  top: 0; /* Wordt gezet door JS */
+  bottom: auto;
+  left: 0; /* Wordt gezet door JS */
+  transform: none; /* Wordt gezet door JS: translateX(-50%) */
   display: flex;
-  gap: 16px;
-  padding: 8px 16px;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(6px);
-  border-radius: 6px;
-  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 14px;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(8px);
+  border-radius: 0 0 6px 6px;
+  border-bottom: 3px solid rgba(255, 0, 0, 0.42);
+  border-left: 3px solid rgba(255, 0, 0, 0.42);
+  border-right: 3px solid rgba(255, 0, 0, 0.42);
+  flex-wrap: nowrap;
   white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
 }
 
 .submenu-item {
@@ -1221,67 +1648,206 @@ a img {
   color: #ff6666;
 }
 
-/* Menu editor tree UI */
+/* Menu editor tree UI - PARENTS NAAST ELKAAR */
 .menu-editor {
   display: flex;
-  flex-direction: row;
-  gap: 40px;
+  flex-direction: row; /* PARENTS NAAST ELKAAR */
+  gap: 20px;
   align-items: flex-start;
-  overflow-x: auto;
-  padding: 20px 0;
-}
-
-.menu-editor-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-}
-
-.menu-editor-item-label {
-  padding: 8px 12px;
-  background: rgba(255,255,255,0.05);
-  border-radius: 6px;
-  text-align: center;
-  min-width: 80px;
-}
-
-.menu-editor-item-controls {
-  display: flex;
-  gap: 4px;
-  justify-content: center;
-}
-
-.menu-editor-children {
-  border-top: 2px solid rgba(255, 255, 255, 0.2);
-  padding-top: 6px;
-  margin-top: 3px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  flex-wrap: wrap;
+  padding: 10px 0;
   width: 100%;
 }
 
-/* Responsive grid blocks for GrapesJS editor */
+/* Parent item container - children onder parent */
+.menu-parent-container {
+  display: flex;
+  flex-direction: column; /* Children ONDER parent */
+  gap: 4px;
+  align-items: stretch;
+  min-width: 150px;
+}
+
+/* Editor toolbar */
+#page-select {
+  text-align: center;
+  text-align-last: center;
+  background: #000000 !important;
+  background-color: #000000 !important;
+  border: 1px solid rgba(255, 0, 0, 0.6) !important;
+  color: white;
+  border-radius: 6px;
+  outline: none;
+  /* Native dropdown panel kleur (Chromium/Firefox) */
+  color-scheme: dark;
+}
+
+#page-select option {
+  text-align: center;
+  background: #000000 !important;
+  background-color: #000000 !important;
+  color: white;
+  border: 1px solid rgba(255, 0, 0, 0.6);
+}
+
+#page-select option:hover,
+#page-select option:focus,
+#page-select option:checked {
+  background: #1a0000 !important;
+  background-color: #1a0000 !important;
+  color: #fff;
+  box-shadow: 0 0 0 100px #1a0000 inset;
+}
+
+/* Responsive grid blocks for GrapesJS editor
+   Using auto-fit+minmax so columns wrap based on CONTAINER width, not viewport.
+   This fixes the GrapesJS device preview (Mobile Portrait/Landscape) where the
+   iframe viewport media-queries don't always re-evaluate, causing cols 2/3 to
+   render stacked/broken and persist in saved output. */
 .my-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 20px;
 }
 
+/* .my-grid-3 gebruikt flexbox i.p.v. grid zodat een overgebleven 3e item
+   bij een 3→2 wrap GECENTREERD onder de andere 2 komt in plaats van links.
+   - flex: 0 1 <basis> = geen grow, wel shrink, basis = 1/3 minus gap
+   - justify-content: center zorgt voor de centrering van de orphan */
 .my-grid-3 {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 20px;
 }
+.my-grid-3 > * {
+  flex: 0 1 calc((100% - 40px) / 3);
+  min-width: 220px;
+  box-sizing: border-box;
+}
 
+/* .grid-3 (zelfde CSS class die in oude/saved content voorkomt) krijgt
+   hetzelfde gedrag zodat bestaande pagina's ook meteen goed wrapen. */
+.grid-3 {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+}
+.grid-3 > * {
+  flex: 0 1 calc((100% - 3rem) / 3);
+  min-width: 220px;
+  box-sizing: border-box;
+}
+
+/* Tablet + phones: force single column zodra het te krap wordt.
+   Breakpoint op 768px zodat kleine tablets (iPad portrait, Android phones
+   landscape) al op 1 kolom zitten i.p.v. pas op echte phone-width. */
 @media (max-width: 768px) {
-  .my-grid,
-  .my-grid-3 {
+  .my-grid {
     grid-template-columns: 1fr;
   }
+  .my-grid-3 {
+    flex-direction: column;
+  }
+  .my-grid-3 > *,
+  .grid-3 > * {
+    flex: 0 1 100%;
+  }
+}
+
+/* ── Login Pagina ─────────────────────────────────────────────────────── */
+.login-wrap {
+    max-width: 380px;
+    margin: 4rem auto;
+    padding: 2rem 2rem 1.5rem;
+    background: rgba(20, 20, 20, 0.85);
+    border: 1px solid rgba(255, 51, 51, 0.25);
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.login-title {
+    margin: 0 0 1.25rem;
+    font-size: 1.6rem;
+    color: #fff;
+    text-align: center;
+    letter-spacing: 0.02em;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.login-field > span {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.65);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.login-field > input {
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    padding: 0.6rem 0.75rem;
+    color: #fff;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.login-field > input:focus {
+    outline: none;
+    border-color: #ff3333;
+    box-shadow: 0 0 0 3px rgba(255, 51, 51, 0.18);
+}
+
+.login-submit {
+    margin-top: 0.5rem;
+    padding: 0.65rem 1rem;
+    background: #ff3333;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.1s ease;
+}
+
+.login-submit:hover {
+    background: #ff5555;
+}
+
+.login-submit:active {
+    transform: translateY(1px);
+}
+
+.login-msg {
+    min-height: 1.2em;
+    font-size: 0.85rem;
+    text-align: center;
+    margin-top: 0.25rem;
+}
+
+.login-msg--ok {
+    color: #66ff99;
+}
+
+.login-msg--err {
+    color: #ff6666;
 }
 
 /* Hidden Command Console */
@@ -1349,4 +1915,80 @@ a img {
 #cmd-input::placeholder {
     color: #336633;
     font-weight: normal;
+}
+
+/* Component toolbar volledig verbergen (gebruiker wil 'm niet). */
+.gjs-toolbar {
+    display: none !important;
+}
+
+/* === Afbeeldingen schalen mee met hun container ===
+   Voorkomt dat foto's uit hun kolom/grid/flex-cel breken wanneer de
+   natuurlijke foto-breedte groter is dan de kolom. Werkt voor alle
+   grid/flex/column containers (grid-2/3/4, my-grid, flex-container etc.). */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Flex/grid children moeten kunnen krimpen — anders forceert de image
+   de container breder dan de kolom. min-width:0 lost dit op. */
+.grid-2 > *,
+.grid-3 > *,
+.grid-4 > *,
+.my-grid > *,
+.my-grid-3 > *,
+.flex-container > *,
+.flex-item {
+    min-width: 0;
+}
+
+/* === Geselecteerd component in de editor-canvas ===
+   Deze regels gelden BINNEN het GrapesJS iframe (dat laadt style.css via
+   canvas.styles in editor.js). Geeft de laag die op dat moment geselecteerd
+   is een duidelijk rode achtergrond zodat je ziet wat je aan het bewerken bent. */
+.gjs-selected:not(body):not(html) {
+    background-color: rgba(255, 0, 0, 0.28) !important;
+    outline: 2px solid #ff0000 !important;
+    outline-offset: -2px;
+}
+
+/* Hover-state in canvas iets subtieler */
+.gjs-hovered:not(.gjs-selected):not(body):not(html) {
+    background-color: rgba(255, 0, 0, 0.12) !important;
+    outline: 1px dashed rgba(255, 0, 0, 0.6) !important;
+    outline-offset: -1px;
+}
+
+/* Highlight van de actieve laag in het layers-panel.
+   DOM-structuur (GrapesJS):
+     .gjs-layer
+       > .gjs-layer-item          ← TITLE ROW, heeft gjs-one-bg / gjs-two-color
+           > .gjs-layer-title-c
+               > .gjs-layer-title.gjs-layer-title-inn
+       > .gjs-layer-children      ← bevat sub-layers (NIET kleuren!)
+
+   We gebruiken direct-child selectors (>) om te voorkomen dat sub-layers
+   binnen de actieve layer óók rood worden. */
+.rd-layer-active > .gjs-layer-item,
+.rd-layer-active > .gjs-layer-item.gjs-one-bg,
+.rd-layer-active > .gjs-layer-item.gjs-two-color,
+.rd-layer-active > .gjs-layer-item.gjs-two-bg,
+.rd-layer-active > .gjs-layer-item > .gjs-layer-title-c,
+.rd-layer-active > .gjs-layer-item > .gjs-layer-title-c > .gjs-layer-title,
+.rd-layer-active > .gjs-layer-item > .gjs-layer-title-c > .gjs-layer-title.gjs-layer-title-inn {
+    background: #cc0000 !important;
+    background-color: #cc0000 !important;
+    color: #fff !important;
+}
+
+/* Linker accent-streep aan de direct-child layer-item */
+.rd-layer-active > .gjs-layer-item {
+    box-shadow: inset 4px 0 0 #ff5555 !important;
+}
+
+/* Hover-state op niet-actieve layers */
+.gjs-layer:not(.rd-layer-active):hover > .gjs-layer-item {
+    background: rgba(255, 80, 80, 0.22) !important;
+    background-color: rgba(255, 80, 80, 0.22) !important;
 }

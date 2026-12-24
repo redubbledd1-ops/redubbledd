@@ -2115,26 +2115,6 @@ let gjsEditor = null;
             return;
         }
 
-        if (cmd === 'login') {
-            const user = args[0];
-            const pass = args[1];
-            if (user === 'redubbledd' && pass === '[VERWIJDERD]') {
-                window.isLoggedIn = true;
-                setEditorVisible(true);
-                printLine('Login successful.', 'success');
-            } else {
-                printLine('Invalid login.', 'error');
-            }
-            return;
-        }
-
-        if (cmd === 'logout') {
-            window.isLoggedIn = false;
-            setEditorVisible(false);
-            printLine('Logged out.', 'warning');
-            return;
-        }
-
         if (cmd === 'background') {
             const color = args[0];
             if (color === 'white') {
